@@ -18,34 +18,16 @@ Built by reverse-engineering the proprietary Windows HID protocol (`OpenAgreemen
 
 ---
 
-## Installation & Setup (Linux / Ubuntu / Linux Mint)
+## One-Command Setup & Launch (Linux / Ubuntu / Linux Mint)
 
-### 1. Clone the Repository & Install Tkinter
+Paste this single block into your terminal to clone the repo, install Tkinter, configure passwordless USB `udev` permissions, add **darkFlash EZ68 Studio** to your application menu, and launch the app:
+
 ```bash
-git clone https://github.com ~/Downloads/ez68
-sudo apt update && sudo apt install -y python3-tk
-```
-
-### 2. Enable Passwordless USB Access (`udev` Rule)
-By default, Linux restricts `/dev/hidraw*` devices to `root`. Add a `udev` rule so you can launch the GUI and CLI without `sudo`:
-```bash
-echo 'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2e3c", ATTRS{idProduct}=="5745", MODE="0666"' | sudo tee /etc/udev/rules.d/99-ez68.rules
-sudo udevadm control --reload-rules && sudo udevadm trigger
-```
-*(Unplug and replug your keyboard once if permissions do not update immediately.)*
-
----
-
-## How to Open the App
-
-### Launch the Desktop GUI
-```bash
-python3 ~/Downloads/ez68/ez68_gui.py
-```
-
-### Optional: Add to Your Start Menu / Application Launcher
-```bash
-mkdir -p ~/.local/share/applications
+git clone [https://github.com/jxstkxrstylol/dark-flash-drivers-for-linux.git](https://github.com/jxstkxrstylol/dark-flash-drivers-for-linux.git) ~/Downloads/ez68 && \
+sudo apt update && sudo apt install -y python3-tk && \
+echo 'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2e3c", ATTRS{idProduct}=="5745", MODE="0666"' | sudo tee /etc/udev/rules.d/99-ez68.rules && \
+sudo udevadm control --reload-rules && sudo udevadm trigger && \
+mkdir -p ~/.local/share/applications && \
 cat << EOF > ~/.local/share/applications/ez68.desktop
 [Desktop Entry]
 Name=darkFlash EZ68 Studio
@@ -56,9 +38,11 @@ Terminal=false
 Type=Application
 Categories=Settings;HardwareSettings;
 EOF
-update-desktop-database ~/.local/share/applications 2>/dev/null || true
+update-desktop-database ~/.local/share/applications 2>/dev/null || true && \
+python3 ~/Downloads/ez68/ez68_gui.py
 ```
-Once added, open your application menu, search **EZ68**, and click **darkFlash EZ68 Studio**.
+
+*(Unplug and replug your keyboard once if `/dev/hidraw*` permissions do not update immediately. Afterward, you can reopen the app anytime from your Start Menu by searching **EZ68** or running `python3 ~/Downloads/ez68/ez68_gui.py`.)*
 
 ---
 
@@ -95,7 +79,7 @@ Byte 1:      0xAA (Packet Header)
 Byte 2:      Payload Length (N)
 Byte 3:      Command Opcode
 Byte 4:      Checksum = ((0xAA + 1) + (N + 2) + (Cmd + 3) + sum(Data[i] + i + 4)) & 0xFF
-Bytes 5..64: Payload Data (zero-padded to 64 bytes)
+Bytes 5..63: Payload Data (zero-padded to 64 bytes total)
 ```
 
 ### Supported HID Opcodes
@@ -110,6 +94,6 @@ Bytes 5..64: Payload Data (zero-padded to 64 bytes)
 
 ---
 
-## Disclaimer
+## License & Disclaimer
 
-This is an independent, community-developed open-source driver and is not affiliated with darkFlash. Use at your own discretion.
+Released under the [MIT License](LICENSE). This is an independent, community-developed open-source driver and is not affiliated with darkFlash. Use at your own discretion.
