@@ -1,6 +1,6 @@
 # darkFlash EZ68 Linux Studio & CLI Driver
 ![darkFlash EZ68 Studio](preview.png)
-Open-source native Linux GUI and CLI configurator for the **darkFlash EZ68** Hall-effect magnetic keyboard (`VID: 2e3c`, `PID: 5745` / `OHID 6812-EZ68`).
+Open-source native Linux GUI and CLI configurator for the **darkFlash EZ68** and Compatible with AFGVK 68-Key Magnetic Keyboard (`VID: 2e3c`, `PID: 5745` / `OHID 6812-EZ68`).
 
 Built by reverse-engineering the proprietary Windows HID protocol (`OpenAgreementHID`), this tool communicates directly with the keyboard's microcontroller over `/dev/hidraw*`—saving all settings permanently to onboard flash memory with **zero Wine, VMs, or Windows software required**.
 
