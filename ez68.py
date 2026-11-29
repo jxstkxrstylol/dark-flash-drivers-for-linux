@@ -67,20 +67,28 @@ def apply_key_rt(fd, keys, act_mm, rtp_mm, rtr_mm, rt_mode=1):
         time.sleep(0.01)
 
 
-def set_snaptap(fd, enable=True):
-    pairs = [(33, 35), (17, 32)]
-    mode_end = 4
-    if enable:
-        for k1, k2 in pairs:
-            send_cmd(fd, 0x90, [k1, 0x00, 0x00, k2, 0x00, 0x01], wait=0.05)
+def set_snaptap(fd, enable=True, include_ws=False):
+    pairs = [(33, 35)]
+    if include_ws:
+        pairs.append((18, 34))
+    for k1, k2 in pairs:
+        if enable:
+            send_cmd(fd, 0x90, [k1, 0x00, 0x07, k2, 0x00], wait=0.05)
             time.sleep(0.01)
-            send_cmd(fd, 0x90, [k2, 0x00, 0x00, k1, 0x00, 0x01], wait=0.05)
+            send_cmd(fd, 0x90, [k2, 0x00, 0x07, k1, 0x00], wait=0.05)
             time.sleep(0.01)
-            send_cmd(fd, 0xA3, [k1, 0x00, mode_end, k2, 0x00, mode_end], wait=0.05)
+            send_cmd(fd, 0xA3, [k1, 0x00, 0x05], wait=0.05)
             time.sleep(0.01)
-    else:
-        for k1, k2 in pairs:
-            send_cmd(fd, 0xA3, [k1, 0x00, 1, k2, 0x00, 1], wait=0.05)
+            send_cmd(fd, 0xA3, [k2, 0x00, 0x05], wait=0.05)
+            time.sleep(0.01)
+        else:
+            send_cmd(fd, 0x90, [k1, 0x00, 0x00, 0x04 if k1 == 33 else 0x1A, 0x00], wait=0.05)
+            time.sleep(0.01)
+            send_cmd(fd, 0x90, [k2, 0x00, 0x00, 0x07 if k2 == 35 else 0x16, 0x00], wait=0.05)
+            time.sleep(0.01)
+            send_cmd(fd, 0xA3, [k1, 0x00, 0x01], wait=0.05)
+            time.sleep(0.01)
+            send_cmd(fd, 0xA3, [k2, 0x00, 0x01], wait=0.05)
             time.sleep(0.01)
 
 def save_flash(fd):

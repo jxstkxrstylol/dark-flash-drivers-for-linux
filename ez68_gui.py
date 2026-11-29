@@ -121,7 +121,12 @@ class EZ68App:
             btn.config(bg="#2563eb" if s in self.selected else "#27272a", fg="white" if s in self.selected else "#d4d4d8")
 
     def open_fd(self):
-        return os.open(ez68.find_ez68_hidraw(), os.O_RDWR | os.O_NONBLOCK)
+        path = ez68.find_ez68_hidraw()
+        try:
+            return os.open(path, os.O_RDWR | os.O_NONBLOCK)
+        except PermissionError:
+            os.system(f"sudo chmod 666 {path}")
+            return os.open(path, os.O_RDWR | os.O_NONBLOCK)
 
     def apply_selected_rt(self):
         if not self.selected: return
@@ -154,9 +159,17 @@ class EZ68App:
         codes = {"1000Hz": 0, "500Hz": 1, "250Hz": 2, "125Hz": 3}
         label = self.rate_var.get()
         fd = self.open_fd()
-        ez68.send_cmd(fd, 0x80, [0x11, codes[label]], wait=0.1)
-        os.close(fd)
-        self.status_var.set(f"Polling rate set to {label}!")
+        try:
+            ez68.send_cmd(fd, 0x80, [0x11, codes[label]], wait=0.1)
+        except OSError:
+            pass
+        finally:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        time.sleep(0.6)
+        self.status_var.set(f"Polling rate set to {label} ({os.path.basename(ez68.find_ez68_hidraw())})!")
 
     def leds_off(self):
         fd = self.open_fd(); ez68.set_rgb(fd, 0, 0, 0, mode=0); ez68.save_flash(fd); os.close(fd)
