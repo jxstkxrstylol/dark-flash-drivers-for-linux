@@ -138,14 +138,17 @@ class EZ68App:
         if not rgb: return
         r, g, b = map(int, rgb); mode = self.mode_var.get()
         fd = self.open_fd(); keys = sorted(self.selected)
-        for i in range(0, len(keys), 11):
-            payload = [x for k in keys[i:i+11] for x in (k, 0, r, g, b)]
-            ez68.send_cmd(fd, 0x97, payload, wait=0.05); time.sleep(0.01)
-        resp = ez68.send_cmd(fd, 0x16, [0])
-        if resp and len(resp) >= 47:
-            ez68.send_cmd(fd, 0x96, resp[4:8] + ([r, g, b, 255] * 8) + [mode & 255, 10, 3, 1, 1, r, g], wait=0.15)
+        if len(keys) == len(ALL_SLOTS):
+            ez68.set_rgb(fd, r, g, b, mode=mode)
+        else:
+            for i in range(0, len(keys), 11):
+                payload = [x for k in keys[i:i+11] for x in (k, 0, r, g, b)]
+                ez68.send_cmd(fd, 0x97, payload, wait=0.05); time.sleep(0.01)
+            resp = ez68.send_cmd(fd, 0x16, [0x00])
+            if resp and len(resp) >= 47:
+                ez68.send_cmd(fd, 0x96, resp[4:8] + ([1, r, g, b] * 8) + [8, 15, 3, 1, 0, 0, 2], wait=0.15)
         ez68.save_flash(fd); os.close(fd)
-        self.status_var.set(f"Painted {len(keys)} keys & saved!")
+        self.status_var.set(f"Painted {len(keys)} keys ({r}, {g}, {b}) & saved!")
 
     def set_polling_rate(self):
         codes = {"1000Hz": 0, "500Hz": 1, "250Hz": 2, "125Hz": 3}
@@ -153,7 +156,7 @@ class EZ68App:
         fd = self.open_fd()
         ez68.send_cmd(fd, 0x80, [0x11, codes[label]], wait=0.1)
         os.close(fd)
-        self.status_var.set(f"Polling rate set to {label} (USB reconnected)!")
+        self.status_var.set(f"Polling rate set to {label}!")
 
     def leds_off(self):
         fd = self.open_fd(); ez68.set_rgb(fd, 0, 0, 0, mode=0); ez68.save_flash(fd); os.close(fd)

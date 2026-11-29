@@ -36,9 +36,9 @@ def set_rgb(fd, r, g, b, mode=1):
     resp = send_cmd(fd, 0x16, [0x00])
     if resp and len(resp) >= 47:
         header4 = resp[4:8]
-        palette = [r, g, b, 0xFF] * 8
-        tail = [mode & 0xFF, 10, 3, 1, 1, r & 0xFF, g & 0xFF]
-        send_cmd(fd, 0x96, header4 + palette + tail, wait=0.15)
+        palette = [0x01, r, g, b] * 8
+        tail = [mode & 0xFF, 15, 3, 1, 0, 0, 2]
+        send_cmd(fd, 0x96, [0x00] + palette + [mode & 0xFF, 15, 3, 1, 0, 0x03], wait=0.15)
 
 def apply_key_rt(fd, keys, act_mm, rtp_mm, rtr_mm, rt_mode=1):
     act_val = max(1, min(255, int(round(act_mm * 100))))
